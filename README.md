@@ -85,8 +85,22 @@ js/store.js           Firestore ή localStorage (ίδιο API)
 js/firebase-config.js τα στοιχεία του Firebase project σου
 js/draft.js           παιχνίδι σε εξέλιξη (αποθηκεύεται, δεν χάνεται σε refresh)
 js/views/*.js         history, newgame (wizard), stats, players, leaders, timer
+scripts/bump-version.py  cache-busting: στάμπα ?v=… σε CSS/JS μέσω import map στο index.html
 firestore.rules       κανόνες ασφαλείας Firestore
 ```
 
 Δομή εγγράφου παιχνιδιού στο Firestore (`games/{id}`): `date`, `createdAt`, `expansions`, `players[]`
 (`id`, `name`, `seat`, `wonder`, `side`, `scores{…}`, `total`), `winnerIds`, `winnerName`, `winnerScore`.
+
+## Cache-busting (versioning των JS/CSS)
+
+Το GitHub Pages στέλνει τα αρχεία με `max-age=600`, οπότε τα κινητά κρατούσαν παλιά έκδοση. Το `index.html` φορτώνει πλέον
+το CSS, το `js/app.js` και **κάθε** module του `js/` με `?v=<έκδοση>` (μέσω import map). Μετά από αλλαγές σε `js/` ή `css/` τρέξε:
+
+```bash
+scripts/bump-version.py
+```
+
+Το script ξαναγράφει την έκδοση στο `index.html` (και προσθέτει αυτόματα νέα αρχεία του `js/` στο import map). Σε αυτό το clone
+υπάρχει και `pre-commit` hook που το τρέχει μόνο του όταν το commit αγγίζει `js/` ή `css/` (τα hooks δεν ανεβαίνουν στο repo,
+οπότε σε νέο clone τρέξε το script χειροκίνητα). Το ίδιο το `index.html` έχει ακόμη 10 λεπτά cache, άρα η νέα έκδοση φαίνεται το πολύ μέσα σε ~10 λεπτά.
