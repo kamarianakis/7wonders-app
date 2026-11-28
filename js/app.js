@@ -5,6 +5,7 @@ import { newGameView, editGameView } from './views/newgame.js';
 import { statsView } from './views/stats.js';
 import { playersView } from './views/players.js';
 import { timerView } from './views/timer.js';
+import { leadersView } from './views/leaders.js';
 
 const root = document.getElementById('view');
 const tabbar = document.getElementById('tabbar');
@@ -14,6 +15,7 @@ const TABS = [
   { id: 'history', label: 'History', icon: icons.history, hash: '#/history' },
   { id: 'players', label: 'Players', icon: icons.players, hash: '#/players' },
   { id: 'stats', label: 'Stats', icon: icons.stats, hash: '#/stats' },
+  { id: 'leaders', label: 'Leaders', icon: icons.leaders, hash: '#/leaders' },
   { id: 'timer', label: 'Timer', icon: icons.timer, hash: '#/timer' },
 ];
 tabsEl.innerHTML = TABS.map((t) => `<a class="tab" data-tab="${t.id}" href="${t.hash}">${t.icon}<span>${t.label}</span></a>`).join('');
@@ -26,6 +28,7 @@ const routes = [
   { re: /^#\/edit\/([^/]+)$/, view: editGameView },
   { re: /^#\/players$/, tab: 'players', view: playersView },
   { re: /^#\/stats(?:\/([^/]+))?$/, tab: 'stats', view: statsView },
+  { re: /^#\/leaders$/, tab: 'leaders', view: leadersView },
   { re: /^#\/timer$/, tab: 'timer', view: timerView },
 ];
 

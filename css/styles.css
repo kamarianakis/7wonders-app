@@ -111,7 +111,7 @@ a.card, button.card { display: block; width: 100%; text-align: left; border: 0; 
 
 /* tab bar */
 .tabbar-wrap { position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding-bottom: var(--safe-b); }
-.tabbar { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); height: var(--tabbar-h); }
+.tabbar { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); height: var(--tabbar-h); }
 .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--muted); font-size: 12px; font-weight: 500; }
 .tab.active { color: var(--gold-text); }
 
@@ -283,3 +283,11 @@ code { font-family: var(--mono); font-size: 13px; background: var(--soft); paddi
 .page.auth { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 100dvh; padding-bottom: 40px; }
 .page.auth .btn { max-width: 340px; }
 .auth-err { color: var(--danger); font-size: 14px; margin-top: 14px; max-width: 340px; }
+
+/* Leaders reference tab */
+.leader { padding: 14px 16px; margin-bottom: 10px; }
+.leader-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.leader-name { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+.leader-when { flex: none; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--soft); border-radius: 999px; padding: 3px 10px; }
+.leader-when.w-end { color: var(--gold-text); }
+.leader-text { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
