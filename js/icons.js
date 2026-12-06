@@ -11,6 +11,12 @@
 //   debt disc any plus1 star discard dove chain cross  misc. symbols
 //   L R D                                             arrows (left / right / down)   '/'  separator
 
+// Artwork cut from the printed cards (assets/icons/*.png); anything not in this list is drawn as SVG below.
+const ART = new Set(['wood', 'stone', 'clay', 'ore', 'loom', 'glass', 'papyrus', 'shield',
+  'sci-compass', 'sci-gear', 'sci-tablet', ...[1, 2, 3, 4, 5, 6].map((n) => `coin${n}`), ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `vp${n}`)]);
+const art = (name) => `<img class="ic art" src="assets/icons/${name}.png" alt="" draggable="false">`;
+const artOr = (name, fallback) => (ART.has(name) ? art(name) : fallback());
+
 const RIM = '#e6c26a';
 const svg = (inner, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 ${cls === 'wide' ? 36 : 28} 28" aria-hidden="true">${inner}</svg>`;
 const disc = (fill, inner) => svg(`<circle cx="14" cy="14" r="12.5" fill="${fill}" stroke="${RIM}" stroke-width="1.5"/>${inner}`);
@@ -74,10 +80,10 @@ function tokenIcon(t) {
   if (t === 'D') return '<span class="arw">▼</span>';
   const parts = t.split(':');
   const head = parts[0];
-  if (RES[head]) return RES[head]();
-  if (head === 'coin') return coin(parts[1]);
-  if (head === 'vp') return vp(parts[1]);
-  if (head === 'sci') return SCI[parts[1]]();
+  if (RES[head]) return artOr(head, RES[head]);
+  if (head === 'coin') return artOr(`coin${parts[1]}`, () => coin(parts[1]));
+  if (head === 'vp') return artOr(`vp${parts[1]}`, () => vp(parts[1]));
+  if (head === 'sci') return artOr(`sci-${parts[1]}`, SCI[parts[1]]);
   if (head === 'card') return cardLike(cardBase(parts[1]), parts.slice(2));
   if (head === 'pyr') return cardLike(PYR, parts.slice(1));
   if (head === 'token') {
@@ -85,6 +91,7 @@ function tokenIcon(t) {
     const n = parts[2] || '';
     return svg(`<rect x="5" y="3" width="18" height="22" rx="4.5" fill="#9c2f2f" stroke="${RIM}" stroke-width="1.5"/>${n ? label(n, 14, 19, 14, '#fff') : '<path d="M9 18l5-9 5 9z" fill="#fff"/>'}`);
   }
+  if (head === 'shield') return art('shield');
   return MISC[head] ? MISC[head]() : '';
 }
 
@@ -94,4 +101,4 @@ export const fxRow = (tokens, cls = '') => `<span class="fx ${cls}">${tokens.map
 /** Resource names of a parsed cost ({ch, n}) as tokens: costs show every resource as its own icon, coins as one badge. */
 export const costTokens = (cost) => cost.flatMap((r) => (r.ch === '$' ? [`coin:${r.n}`] : Array(r.n).fill(RESOURCE_TOKEN[r.ch])));
 const RESOURCE_TOKEN = { W: 'wood', S: 'stone', C: 'clay', O: 'ore', L: 'loom', G: 'glass', P: 'papyrus' };
-export const resIcon = (name) => RES[name]();
+export const resIcon = (name) => artOr(name, RES[name]);

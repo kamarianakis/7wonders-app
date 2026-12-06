@@ -293,6 +293,7 @@ code { font-family: var(--mono); font-size: 13px; background: var(--soft); paddi
 .kc-fxbox { display: flex; align-items: center; gap: 8px; flex: none; max-width: 62%; justify-content: flex-end; }
 .fx { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; justify-content: flex-end; }
 .ic { width: 28px; height: 28px; flex: none; }
+.ic.art { object-fit: contain; -webkit-user-drag: none; }
 .ic.wide { width: 36px; }
 .kc-cost { display: flex; margin-top: 6px; min-height: 22px; align-items: center; }
 .kc-cost .fx { justify-content: flex-start; }
