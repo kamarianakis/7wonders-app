@@ -140,8 +140,46 @@ const CHAINS = [
   ['Walls', 'Fortifications'], ['Training Ground', 'Circus'],
 ];
 
+// Effect symbols as printed on the card (see icons.js for the token language).
+const SPECIAL_FX = {
+  'Tavern': ['coin:5'],
+  'East Trading Post': ['coin:1', 'clay', 'stone', 'wood', 'ore', 'R'],
+  'West Trading Post': ['L', 'coin:1', 'clay', 'stone', 'wood', 'ore'],
+  'Marketplace': ['L', 'coin:1', 'loom', 'glass', 'papyrus', 'R'],
+  'Forum': ['loom', '/', 'glass', '/', 'papyrus'],
+  'Caravansery': ['clay', '/', 'stone', '/', 'ore', '/', 'wood'],
+  'Vineyard': ['L', 'card:brown:c1', 'R', 'D'],
+  'Bazar': ['L', 'card:grey:c2', 'R', 'D'],
+  'Haven': ['card:brown:c1:v1'],
+  'Lighthouse': ['card:yellow:c1:v1'],
+  'Chamber of Commerce': ['card:grey:c2:v2'],
+  'Arena': ['pyr:c3:v1'],
+  'Workers Guild': ['L', 'card:brown:v1', 'R'],
+  'Craftsmens Guild': ['L', 'card:grey:v2', 'R'],
+  'Traders Guild': ['L', 'card:yellow:v1', 'R'],
+  'Philosophers Guild': ['L', 'card:green:v1', 'R'],
+  'Spies Guild': ['L', 'card:red:v1', 'R'],
+  'Strategists Guild': ['L', 'token:defeat', 'R'],
+  'Shipowners Guild': ['card:brown:v1', 'card:grey:v1', 'card:purple:v1'],
+  'Scientists Guild': ['sci:compass', '/', 'sci:gear', '/', 'sci:tablet'],
+  'Magistrates Guild': ['L', 'card:blue:v1', 'R'],
+  'Builders Guild': ['L', 'pyr:v1', 'R', 'D'],
+};
+function fxFor(name, text) {
+  if (SPECIAL_FX[name]) return SPECIAL_FX[name];
+  let m;
+  if ((m = text.match(/^Produces (\d) (\w+)\./))) return Array(+m[1]).fill(m[2]);
+  if ((m = text.match(/^Produces 1 (\w+) or 1 (\w+) /))) return [m[1], '/', m[2]];
+  if ((m = text.match(/^(\d+) victory points\./))) return [`vp:${m[1]}`];
+  if ((m = text.match(/^(\d+) military shield/))) return Array(+m[1]).fill('shield');
+  if ((m = text.match(/^Science symbol: (\w+)\./))) return [`sci:${m[1]}`];
+  return [];
+}
+
 export const AGE_CARDS = RAW.map(([age, type, name, thresholds, cost, effect]) => ({
   age, type, name, thresholds, cost: parseCost(cost), effect,
+  fx: fxFor(name, effect),
+  info: type === 'commercial' || type === 'guild', // symbols that need a word of explanation
   freeWith: CHAINS.filter(([, to]) => to === name).map(([from]) => from),
   leadsTo: CHAINS.filter(([from]) => from === name).map(([, to]) => to),
 }));
@@ -168,24 +206,24 @@ export function deckSize(age, players) {
 
 // Official "Description of new effects" of the Cities expansion (every symbol on the black cards).
 export const CITIES_ICONS = [
-  { title: 'Take a card from the discard pile', text: 'At the end of the turn in which this symbol enters play, take all the Age cards in the discard pile, choose one and build it for free.' },
-  { title: 'Diplomacy token', text: 'Immediately take a Diplomacy token from the reserve and put it on your Wonder board.' },
-  { title: 'Defeats for coins', text: 'Immediately gain 2 coins for each Military Defeat token you have, then discard all your Defeat tokens.' },
-  { title: 'Coins for you and your neighbours', text: 'Immediately gain the coins shown in the centre. Your neighbours each gain the coins shown on the left and right (for example 1 · 6 · 1, or 2 · 9 · 2).' },
-  { title: 'Victory token, neighbours get Debt', text: 'Immediately take a Military Victory token of the shown value (1, 3 or 5). Your neighbours each take a Debt token worth −1.' },
-  { title: 'Others lose coins per Victory token', text: 'All players except you lose 1 coin for each Military Victory token they have, whatever its value. The coins go back to the reserve.' },
-  { title: 'Others lose coins per Wonder stage', text: 'All players except you lose 1 coin for each Wonder stage they have built. The coins go back to the reserve.' },
-  { title: 'Others lose coins', text: 'All players except you lose the number of coins shown (1, 2, 3 or 5). The coins go back to the reserve.' },
-  { title: 'Others gain coins', text: 'All players except you immediately gain the number of coins shown (1, 2 or 3) from the reserve.' },
-  { title: 'Coins and points per Black card', text: 'Immediately gain 1 coin for each Black card you have. At the end of the game also gain 1 victory point for each Black card you have.' },
-  { title: 'Coins and points per Victory token', text: 'Immediately gain 1 coin for each Military Victory token you have, whatever its value. At the end of the game also gain 1 victory point for each such token.' },
-  { title: 'Wonder stages without resources', text: 'From now on you no longer pay resources for your Wonder stages. You still pay any coin costs shown.' },
-  { title: 'Cheaper neighbour resource (once per turn)', text: 'Once per turn, pay 1 coin less for a resource bought from the neighbour on the side of the arrow. This stacks with the Marketplace and Trading Posts, so the first resource you buy can be free.' },
-  { title: 'Cheaper starting resource', text: 'Each time you buy the starting resource (brown or grey) from a neighbour’s Wonder board, pay 1 coin less.' },
-  { title: 'Extra resource you already make (once per turn)', text: 'Once per turn, produce one extra resource of your choice among those you already produce with brown cards, grey cards or your Wonder’s starting resource. Yellow, black and Leader cards do not count.' },
-  { title: 'New resource (once per turn)', text: 'Once per turn, produce one resource of your choice that you do not produce with your brown cards, grey cards or your Wonder’s starting resource. Yellow, black and Leader cards do not count.' },
-  { title: 'Points per Victory token value', text: 'At the end of the game gain the victory points shown for each Military Victory token of that value (value 1 → 2 VP, value 3 → 3 VP, value 5 → 4 VP).' },
-  { title: 'Copy a neighbour’s science symbol', text: 'At the end of the game gain 1 science symbol shown on a green card in one of your neighbours’ cities. You can combine several of these, but only one symbol per neighbour card.' },
+  { fx: ['discard'], title: 'Take a card from the discard pile', text: 'At the end of the turn in which this symbol enters play, take all the Age cards in the discard pile, choose one and build it for free.' },
+  { fx: ['dove'], title: 'Diplomacy token', text: 'Immediately take a Diplomacy token from the reserve and put it on your Wonder board.' },
+  { fx: ['token:defeat', 'coin:2'], title: 'Defeats for coins', text: 'Immediately gain 2 coins for each Military Defeat token you have, then discard all your Defeat tokens.' },
+  { fx: ['coin:1', 'coin:6', 'coin:1', '/', 'coin:2', 'coin:9', 'coin:2'], title: 'Coins for you and your neighbours', text: 'Immediately gain the coins shown in the centre. Your neighbours each gain the coins shown on the left and right (for example 1 · 6 · 1, or 2 · 9 · 2).' },
+  { fx: ['debt', 'token:win', 'debt'], title: 'Victory token, neighbours get Debt', text: 'Immediately take a Military Victory token of the shown value (1, 3 or 5). Your neighbours each take a Debt token worth −1.' },
+  { fx: ['token:win', 'coin:-1'], title: 'Others lose coins per Victory token', text: 'All players except you lose 1 coin for each Military Victory token they have, whatever its value. The coins go back to the reserve.' },
+  { fx: ['pyr', 'coin:-1'], title: 'Others lose coins per Wonder stage', text: 'All players except you lose 1 coin for each Wonder stage they have built. The coins go back to the reserve.' },
+  { fx: ['coin:-1', '/', 'coin:-2', '/', 'coin:-3', '/', 'coin:-5'], title: 'Others lose coins', text: 'All players except you lose the number of coins shown (1, 2, 3 or 5). The coins go back to the reserve.' },
+  { fx: ['coin:+1', '/', 'coin:+2', '/', 'coin:+3'], title: 'Others gain coins', text: 'All players except you immediately gain the number of coins shown (1, 2 or 3) from the reserve.' },
+  { fx: ['card:black', 'coin:1', 'vp:1'], title: 'Coins and points per Black card', text: 'Immediately gain 1 coin for each Black card you have. At the end of the game also gain 1 victory point for each Black card you have.' },
+  { fx: ['token:win', 'coin:1', 'vp:1'], title: 'Coins and points per Victory token', text: 'Immediately gain 1 coin for each Military Victory token you have, whatever its value. At the end of the game also gain 1 victory point for each such token.' },
+  { fx: ['pyr', 'cross'], title: 'Wonder stages without resources', text: 'From now on you no longer pay resources for your Wonder stages. You still pay any coin costs shown.' },
+  { fx: ['L', 'coin:-1', 'R'], title: 'Cheaper neighbour resource (once per turn)', text: 'Once per turn, pay 1 coin less for a resource bought from the neighbour on the side of the arrow. This stacks with the Marketplace and Trading Posts, so the first resource you buy can be free.' },
+  { fx: ['coin:-1', 'any'], title: 'Cheaper starting resource', text: 'Each time you buy the starting resource (brown or grey) from a neighbour’s Wonder board, pay 1 coin less.' },
+  { fx: ['plus1', 'any'], title: 'Extra resource you already make (once per turn)', text: 'Once per turn, produce one extra resource of your choice among those you already produce with brown cards, grey cards or your Wonder’s starting resource. Yellow, black and Leader cards do not count.' },
+  { fx: ['star', 'any'], title: 'New resource (once per turn)', text: 'Once per turn, produce one resource of your choice that you do not produce with your brown cards, grey cards or your Wonder’s starting resource. Yellow, black and Leader cards do not count.' },
+  { fx: ['token:win:1', 'vp:2', '/', 'token:win:3', 'vp:3', '/', 'token:win:5', 'vp:4'], title: 'Points per Victory token value', text: 'At the end of the game gain the victory points shown for each Military Victory token of that value (value 1 → 2 VP, value 3 → 3 VP, value 5 → 4 VP).' },
+  { fx: ['L', 'sci:compass', '/', 'sci:gear', '/', 'sci:tablet', 'R'], title: 'Copy a neighbour’s science symbol', text: 'At the end of the game gain 1 science symbol shown on a green card in one of your neighbours’ cities. You can combine several of these, but only one symbol per neighbour card.' },
 ];
 
 export const CITIES_NOTES = [

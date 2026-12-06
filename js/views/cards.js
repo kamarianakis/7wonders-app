@@ -1,7 +1,8 @@
 // Cards tab: Age cards by Age + number of players, the Leaders and the Cities icon guide.
-import { esc } from '../ui.js';
+import { esc, openModal } from '../ui.js';
+import { fxRow, costTokens, resIcon } from '../icons.js';
 import { LEADERS, LEADER_GROUPS, WHEN, CARD_COLORS } from '../leaders.js';
-import { TYPES, PLAYER_COUNTS, CHART_PAGES, CITIES_ICONS, CITIES_NOTES, RESOURCES, cardsFor, deckSize } from '../cards-data.js';
+import { TYPES, PLAYER_COUNTS, CHART_PAGES, CITIES_ICONS, CITIES_NOTES, cardsFor, deckSize } from '../cards-data.js';
 
 const KEY = 'sw_cards_state';
 const ROMAN = { 1: 'I', 2: 'II', 3: 'III' };
@@ -18,14 +19,14 @@ function loadState() {
 }
 const saveState = (s) => { try { localStorage.setItem(KEY, JSON.stringify({ section: s.section, age: s.age, players: s.players, group: s.group })); } catch { /* ignore */ } };
 
-const costHtml = (cost) => (cost.length
-  ? cost.map((r) => `<span class="res" title="${r.label}"><i style="background:${r.color}"></i>${r.n > 1 ? r.n + '× ' : ''}${r.ch === '$' ? (r.n > 1 ? 'coins' : 'coin') : r.label}</span>`).join('')
-  : '<span class="res free">Free</span>');
+const RES_LEGEND = [['wood', 'Wood'], ['stone', 'Stone'], ['clay', 'Clay'], ['ore', 'Ore'], ['loom', 'Loom'], ['glass', 'Glass'], ['papyrus', 'Papyrus']];
 
 export function cardsView(root) {
   const st = loadState();
   let q = '';
   let chartPage = 0;
+  const infos = []; // explanations behind the little "i" buttons, filled while rendering
+  const infoBtn = (title, text, fx) => { infos.push({ title, text, fx }); return `<button class="info-btn" data-info="${infos.length - 1}" aria-label="What does ${esc(title)} do?">i</button>`; };
 
   const needle = () => q.trim().toLowerCase();
 
@@ -38,9 +39,11 @@ export function cardsView(root) {
     ].join('');
     return `
       <div class="card kcard" style="border-left:5px solid ${color}">
-        <div class="kc-top"><b class="kc-name">${esc(c.name)}</b>${c.copies > 1 ? `<span class="kc-n">×${c.copies}</span>` : ''}</div>
-        <div class="kc-cost">${costHtml(c.cost)}</div>
-        <p class="kc-text">${esc(c.effect)}</p>
+        <div class="kc-top">
+          <div class="kc-title"><b class="kc-name">${esc(c.name)}</b>${c.copies > 1 ? `<span class="kc-n">×${c.copies}</span>` : ''}</div>
+          <div class="kc-fxbox">${fxRow(c.fx)}${c.info ? infoBtn(c.name, c.effect, c.fx) : ''}</div>
+        </div>
+        <div class="kc-cost">${c.cost.length ? fxRow(costTokens(c.cost)) : '<span class="free">Free</span>'}</div>
         ${links ? `<div class="kc-links">${links}</div>` : ''}
       </div>`;
   };
@@ -73,14 +76,16 @@ export function cardsView(root) {
     <div class="scroller" id="kplayers" style="padding-bottom:6px">
       ${PLAYER_COUNTS.map((n) => `<button class="pill ${n === st.players ? 'on' : ''}" data-players="${n}">${n} players</button>`).join('')}
     </div>
-    <div class="res-legend">${Object.values(RESOURCES).map((r) => `<span class="res"><i style="background:${r.color}"></i>${r.label}</span>`).join('')}</div>
+    <div class="res-legend">${RES_LEGEND.map(([k, l]) => `<span class="lg">${resIcon(k)}${l}</span>`).join('')}</div>
     <input class="input" id="kq" type="search" placeholder="Search cards" autocomplete="off" enterkeyhint="search" style="width:100%;margin:12px 0" aria-label="Search cards" value="${esc(q)}">`;
 
   /* ------------------------------------------------------------ Leaders */
   const leaderHtml = (l) => `
     <div class="card kcard" style="${l.card ? `border-left:5px solid ${CARD_COLORS[l.card]}` : ''}">
-      <div class="kc-top"><b class="kc-name">${esc(l.name)}</b><span class="leader-when w-${l.when}">${WHEN[l.when]}</span></div>
-      <p class="kc-text">${esc(l.text)}</p>
+      <div class="kc-top">
+        <div class="kc-title"><b class="kc-name">${esc(l.name)}</b><span class="leader-when w-${l.when}">${WHEN[l.when]}</span></div>
+        <div class="kc-fxbox">${fxRow(l.fx)}${infoBtn(l.name, l.text, l.fx)}</div>
+      </div>
     </div>`;
 
   const leadersList = () => {
@@ -103,8 +108,10 @@ export function cardsView(root) {
       <h3 class="kc-h"><span class="dot" style="background:#4a4a4a"></span>What each symbol does</h3>
       ${list.length ? list.map((c) => `
         <div class="card kcard" style="border-left:5px solid #4a4a4a">
-          <div class="kc-top"><b class="kc-name">${esc(c.title)}</b></div>
-          <p class="kc-text">${esc(c.text)}</p>
+          <div class="kc-top">
+            <div class="kc-title"><b class="kc-name">${esc(c.title)}</b></div>
+            <div class="kc-fxbox">${fxRow(c.fx)}${infoBtn(c.title, c.text, c.fx)}</div>
+          </div>
         </div>`).join('') : '<div class="empty"><div class="big">🔍</div><p>No symbol matches.</p></div>'}`;
   };
   const citiesControls = () => `<input class="input" id="kq" type="search" placeholder="Search Cities symbols" autocomplete="off" enterkeyhint="search" style="width:100%;margin-bottom:12px" aria-label="Search Cities symbols" value="${esc(q)}">`;
@@ -125,7 +132,7 @@ export function cardsView(root) {
 
   /* ------------------------------------------------------------ shell */
   const controls = () => (st.section === 'ages' ? agesControls() : st.section === 'leaders' ? leadersControls() : citiesControls());
-  const body = () => (st.section === 'ages' ? agesHtml() : st.section === 'leaders' ? leadersList() : citiesHtml());
+  const body = () => { infos.length = 0; return st.section === 'ages' ? agesHtml() : st.section === 'leaders' ? leadersList() : citiesHtml(); };
 
   const shell = () => {
     root.innerHTML = `
@@ -171,6 +178,12 @@ export function cardsView(root) {
     const b = e.target.closest('button, a');
     if (!b) return;
     const d = b.dataset;
+    if (d.info !== undefined) {
+      const it = infos[Number(d.info)];
+      if (it) openModal(`<h3>${esc(it.title)}</h3><div class="info-fx">${fxRow(it.fx)}</div><p>${esc(it.text)}</p><div class="modal-actions"><button class="btn primary" data-r="x">Got it</button></div>`,
+        (m, close) => m.querySelector('[data-r]').addEventListener('click', close));
+      return;
+    }
     if (d.sec) { st.section = d.sec; q = ''; saveState(st); shell(); bindSearch(); }
     else if (d.age) { st.age = Number(d.age); saveState(st); refreshAll(); }
     else if (d.players) { st.players = Number(d.players); saveState(st); refreshAll(); }
