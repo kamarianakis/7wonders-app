@@ -221,6 +221,16 @@ function mountWizard(root, mode, step, d) {
   function shuffleSeating() {
     d.seating = shuffle(d.seating);
   }
+  // Rotate the table one step clockwise WITHOUT shuffling: each seat's number + wonder + side stays in
+  // place on the table while the players keep their relative order and everybody takes the seat (and wonder)
+  // of the player on their right. Player order around the table (so the neighbours) never changes.
+  function rotateTable() {
+    const n = d.seating.length;
+    if (n < 2) return;
+    const slots = d.seating.map((s) => ({ wonder: s.wonder, side: s.side }));
+    const who = d.seating.map((s) => ({ playerId: s.playerId, name: s.name }));
+    d.seating = d.seating.map((_, i) => ({ ...who[(i + 1) % n], ...slots[i] }));
+  }
   function shuffleWonders() {
     const p = shuffle(pool());
     d.seating.forEach((s, i) => {
@@ -301,6 +311,7 @@ function mountWizard(root, mode, step, d) {
            <button class="btn primary small" data-act="shuffleAll">${icons.shuffle} Shuffle all</button>
            <button class="btn ghost small" data-act="shuffleSeats">Seating</button>
            <button class="btn ghost small" data-act="shuffleWonders">Wonders</button>
+           <button class="btn ghost small" data-act="rotate" aria-label="Rotate table clockwise" title="Rotate clockwise (no shuffle)">${icons.rotate}</button>
            <button class="btn ghost small" data-act="copy">${icons.copy} Copy</button>
          </div>
          ${cards}
@@ -339,6 +350,7 @@ function mountWizard(root, mode, step, d) {
         case 'shuffleAll': reroll(() => { shuffleSeating(); shuffleWonders(); }); break;
         case 'shuffleSeats': reroll(shuffleSeating); break;
         case 'shuffleWonders': reroll(shuffleWonders); break;
+        case 'rotate': reroll(rotateTable); break;
         case 'rerollOne': {
           // Give this player a different wonder that nobody else is holding.
           const s = d.seating[Number(b.dataset.i)];

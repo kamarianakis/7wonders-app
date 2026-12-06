@@ -13,7 +13,7 @@ Web-app για καταγραφή σκορ στο 7 Wonders: επιλογή πα
 | **Randomizer** | Τυχαία σειρά (clockwise) με *δεξιά/αριστερά γείτονα* για τον καθένα, τυχαίο θαύμα + πλευρά (Day/Night). Το pool των θαυμάτων εξαρτάται από τα expansions (βλ. παρακάτω) και μπορείς να βγάλεις/βάλεις θαύματα. |
 | **Players** | Διαχείριση παικτών, πρόσβαση στα στατιστικά τους. |
 | **Stats** | Ανά παίκτη ή συνολικά: νίκες, win %, μέσος όρος, leaderboard, **κατανομή πόντων νικητών ανά κατηγορία**, εξέλιξη σκορ, απόδοση ανά θαύμα. |
-| **Leaders** | Λίστα με και τους 36 leaders του Leaders expansion και τι κάνει ο καθένας (αναζήτηση + φίλτρα: πόντοι, νομίσματα, χτίσιμο, στρατός, επιστήμη, εμπόριο). Δεδομένα στο `js/leaders.js`. |
+| **Cards** | Αναφορά καρτών: (1) Age cards — διάλεξε Εποχή (I–III) και αριθμό παικτών (3–7) και βλέπεις ακριβώς τις κάρτες της τράπουλας με κόστος, effect, chains και αντίγραφα· εικονίδιο πάνω δεξιά ανοίγει το αρχικό chart (PDF) ως εικόνα, (2) Leaders — και οι 36 με αναζήτηση/φίλτρα, (3) Cities — τι κάνει κάθε εικονίδιο των μαύρων καρτών. Δεδομένα στα `js/cards-data.js` και `js/leaders.js`. |
 | **Timer** | Αντίστροφη μέτρηση ανά γύρο, με διαφορετικό χρόνο για Age I/II/III, αυτόματη έναρξη επόμενου γύρου, ήχο/δόνηση, wake-lock. |
 
 **Κατηγορίες πόντων:** Military, Coins (1 πόντος ανά 3 νομίσματα), Debts *(Cities)*, Civilian, Commercial, Guilds,
@@ -84,7 +84,7 @@ js/data.js            κατηγορίες, expansions, θαύματα, κανό
 js/store.js           Firestore ή localStorage (ίδιο API)
 js/firebase-config.js τα στοιχεία του Firebase project σου
 js/draft.js           παιχνίδι σε εξέλιξη (αποθηκεύεται, δεν χάνεται σε refresh)
-js/views/*.js         history, newgame (wizard), stats, players, leaders, timer
+js/views/*.js         history, newgame (wizard), stats, players, cards, timer
 scripts/bump-version.py  cache-busting: στάμπα ?v=… σε CSS/JS μέσω import map στο index.html
 firestore.rules       κανόνες ασφαλείας Firestore
 ```
