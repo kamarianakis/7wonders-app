@@ -21,6 +21,14 @@ const saveState = (s) => { try { localStorage.setItem(KEY, JSON.stringify({ sect
 
 const RES_LEGEND = [['wood', 'Wood'], ['stone', 'Stone'], ['clay', 'Clay'], ['ore', 'Ore'], ['loom', 'Loom'], ['glass', 'Glass'], ['papyrus', 'Papyrus']];
 
+// Card faces as printed in the game: background colour + readable ink.
+const FACE = {
+  brown: ['#643319', '#fff'], grey: ['#928d8a', '#1d1b19'], blue: ['#0176b3', '#fff'], yellow: ['#faa91b', '#2a1d00'],
+  red: ['#c61b21', '#fff'], green: ['#01914b', '#fff'], purple: ['#634883', '#fff'], black: ['#2b2b2b', '#fff'],
+};
+const TYPE_FACE = { raw: 'brown', manufactured: 'grey', civilian: 'blue', commercial: 'yellow', military: 'red', science: 'green', guild: 'purple' };
+const faceStyle = (name) => { const f = FACE[name]; return f ? `--tc:${f[0]};--tx:${f[1]}` : ''; };
+
 export function cardsView(root) {
   const st = loadState();
   let q = '';
@@ -32,13 +40,12 @@ export function cardsView(root) {
 
   /* ------------------------------------------------------------ Age cards */
   const ageCardHtml = (c) => {
-    const color = TYPES.find((t) => t.key === c.type).color;
     const links = [
       c.freeWith.length ? `<span class="lnk">Free with: <b>${c.freeWith.map(esc).join(' or ')}</b></span>` : '',
       c.leadsTo.length ? `<span class="lnk">Frees: <b>${c.leadsTo.map(esc).join(', ')}</b></span>` : '',
     ].join('');
     return `
-      <div class="card kcard" style="border-left:5px solid ${color}">
+      <div class="card kcard tinted" style="${faceStyle(TYPE_FACE[c.type])}">
         <div class="kc-top">
           <div class="kc-title"><b class="kc-name">${esc(c.name)}</b>${c.copies > 1 ? `<span class="kc-n">×${c.copies}</span>` : ''}</div>
           <div class="kc-fxbox">${fxRow(c.fx)}${c.info ? infoBtn(c.name, c.effect, c.fx) : ''}</div>
@@ -81,7 +88,7 @@ export function cardsView(root) {
 
   /* ------------------------------------------------------------ Leaders */
   const leaderHtml = (l) => `
-    <div class="card kcard" style="${l.card ? `border-left:5px solid ${CARD_COLORS[l.card]}` : ''}">
+    <div class="card kcard ${l.card ? 'tinted' : ''}" style="${l.card ? faceStyle(l.card) : ''}">
       <div class="kc-top">
         <div class="kc-title"><b class="kc-name">${esc(l.name)}</b><span class="leader-when w-${l.when}">${WHEN[l.when]}</span></div>
         <div class="kc-fxbox">${fxRow(l.fx)}${infoBtn(l.name, l.text, l.fx)}</div>
@@ -107,7 +114,7 @@ export function cardsView(root) {
       <div class="card" style="margin-bottom:14px">${CITIES_NOTES.map((t) => `<p class="kc-text" style="margin:0 0 8px">${esc(t)}</p>`).join('')}</div>
       <h3 class="kc-h"><span class="dot" style="background:#4a4a4a"></span>What each symbol does</h3>
       ${list.length ? list.map((c) => `
-        <div class="card kcard" style="border-left:5px solid #4a4a4a">
+        <div class="card kcard tinted" style="${faceStyle('black')}">
           <div class="kc-top">
             <div class="kc-title"><b class="kc-name">${esc(c.title)}</b></div>
             <div class="kc-fxbox">${fxRow(c.fx)}${infoBtn(c.title, c.text, c.fx)}</div>

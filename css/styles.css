@@ -286,6 +286,7 @@ code { font-family: var(--mono); font-size: 13px; background: var(--soft); paddi
 
 /* Cards tab */
 .kcard { padding: 10px 14px; margin-bottom: 8px; }
+.kcard.tinted { background: var(--tc); color: var(--tx); border-color: transparent; --text: var(--tx); --muted: color-mix(in srgb, var(--tx) 72%, transparent); --soft: color-mix(in srgb, var(--tx) 16%, transparent); --gold-text: var(--tx); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.2); }
 .kc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .kc-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
 .kc-name { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
